@@ -40,19 +40,12 @@ A lightweight, native **PySide6 (Qt6)** desktop application for Arch Linux that 
 
 ## Installation
 
-### Prebuilt Package (GitHub Releases)
-Download and install the latest `.pkg.tar.zst` directly with `pacman`:
+### Prebuilt Package — Recommended (GitHub Releases)
+Install the latest `.pkg.tar.zst` directly with `pacman`:
 ```bash
-gh release download v0.1.0 -R 7zedd7/arch-pkg-manager -p '*.pkg.tar.zst' && sudo pacman -U arch-pkg-manager-*.pkg.tar.zst
+sudo pacman -U https://github.com/7zedd7/arch-pkg-manager/releases/download/v0.1.0/arch-pkg-manager-git-0.1.0.r0.g9f999f2-1-any.pkg.tar.zst
 ```
-*(Or download the `.pkg.tar.zst` and `SHA256SUMS` directly from [Releases](https://github.com/7zedd7/arch-pkg-manager/releases) and run `sudo pacman -U <package>.pkg.tar.zst`.)*
-
-### AUR (recommended on Arch Linux)
-```bash
-paru -S arch-pkg-manager-git
-# or
-yay -S arch-pkg-manager-git
-```
+*(Or download the `.pkg.tar.zst` and `SHA256SUMS` from [Releases](https://github.com/7zedd7/arch-pkg-manager/releases) and run `sudo pacman -U <package>.pkg.tar.zst`.)*
 
 ### Manual `makepkg`
 ```bash
@@ -61,17 +54,14 @@ cd arch-pkg-manager/packaging
 makepkg -si
 ```
 
-### Local User Install (`~/.local`)
+### Run Directly from Source
 ```bash
 git clone https://github.com/7zedd7/arch-pkg-manager.git
 cd arch-pkg-manager
-./install.sh
-```
-
-### Run Directly from Source
-```bash
 ./run.sh
 ```
+
+> **AUR Status:** AUR package (`arch-pkg-manager-git`) is ready in `packaging/PKGBUILD` and will be published once AUR new-account registration reopens.
 
 ---
 
