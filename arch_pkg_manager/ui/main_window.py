@@ -399,25 +399,6 @@ class MainWindow(QMainWindow):
         main_layout.setContentsMargins(12, 10, 12, 8)
         main_layout.setSpacing(10)
 
-        self.setStyleSheet(
-            """
-            QTableView {
-                border: 1px solid palette(mid);
-                border-radius: 8px;
-            }
-            QHeaderView::section {
-                padding: 6px 8px;
-                border: none;
-                border-bottom: 1px solid palette(mid);
-                font-weight: bold;
-            }
-            QLineEdit {
-                padding: 5px 10px;
-                border-radius: 6px;
-            }
-            """
-        )
-
         # --- Top Toolbar ---
         top_bar = QHBoxLayout()
 
@@ -448,10 +429,6 @@ class MainWindow(QMainWindow):
         top_bar.addWidget(self.refresh_btn)
 
         self.update_all_btn = QPushButton("Update All")
-        self.update_all_btn.setStyleSheet(
-            "QPushButton { background-color: #1971c2; color: white; font-weight: bold; padding: 5px 12px; border-radius: 6px; }"
-            "QPushButton:hover { background-color: #1c7ed6; }"
-        )
         self.update_all_btn.clicked.connect(self._update_all)
         top_bar.addWidget(self.update_all_btn)
 
@@ -486,10 +463,6 @@ class MainWindow(QMainWindow):
             btn = QPushButton(key)
             btn.setCheckable(True)
             btn.setChecked(key == "All")
-            btn.setStyleSheet(
-                "QPushButton { padding: 3px 10px; border-radius: 10px; }"
-                "QPushButton:checked { background-color: #1971c2; color: white; font-weight: bold; }"
-            )
             btn.clicked.connect(lambda _=False, k=key: self._on_chip_clicked(k))
             chip_bar.addWidget(btn)
             self._chips[key] = btn
@@ -499,9 +472,6 @@ class MainWindow(QMainWindow):
         # --- Missing checkupdates notice banner ---
         self.notice_banner = QFrame()
         self.notice_banner.setFrameShape(QFrame.Shape.StyledPanel)
-        self.notice_banner.setStyleSheet(
-            "QFrame { border: 1px solid palette(mid); border-radius: 6px; padding: 4px 8px; }"
-        )
         notice_layout = QHBoxLayout(self.notice_banner)
         notice_layout.setContentsMargins(6, 2, 6, 2)
         notice_lbl = QLabel(
@@ -575,25 +545,16 @@ class MainWindow(QMainWindow):
         self.detail_meta = QTextBrowser()
         self.detail_meta.setOpenLinks(False)
         self.detail_meta.anchorClicked.connect(self._on_inspector_link_clicked)
-        self.detail_meta.setStyleSheet(
-            "QTextBrowser { border: 1px solid palette(mid); border-radius: 8px; padding: 8px; }"
-        )
         insp_layout.addWidget(self.detail_meta, stretch=1)
 
         btn_row = QHBoxLayout()
         self.pkg_update_btn = QPushButton("Update")
         self.pkg_update_btn.setEnabled(False)
-        self.pkg_update_btn.setStyleSheet(
-            "QPushButton:enabled { background-color: #2f9e44; color: white; font-weight: bold; padding: 6px; border-radius: 6px; }"
-        )
         self.pkg_update_btn.clicked.connect(self._update_selected)
         btn_row.addWidget(self.pkg_update_btn)
 
         self.pkg_uninstall_btn = QPushButton("Uninstall")
         self.pkg_uninstall_btn.setEnabled(False)
-        self.pkg_uninstall_btn.setStyleSheet(
-            "QPushButton:enabled { background-color: #c92a2a; color: white; font-weight: bold; padding: 6px; border-radius: 6px; }"
-        )
         self.pkg_uninstall_btn.clicked.connect(self._uninstall_selected)
         btn_row.addWidget(self.pkg_uninstall_btn)
         insp_layout.addLayout(btn_row)
@@ -645,17 +606,129 @@ class MainWindow(QMainWindow):
         self.status_bar.showMessage(
             f"Detected AUR helper: {aur_str} | Flatpak: {'yes' if self.caps.flatpak else 'no'}"
         )
+        init_pal = QApplication.palette()
+        self._apply_theme_styles(
+            init_pal, init_pal.color(QPalette.ColorRole.Window).lightness() < 128
+        )
+
+    def _clear_custom_stylesheets(self) -> None:
+        self.setStyleSheet("")
+        self.update_all_btn.setStyleSheet("")
+        self.notice_banner.setStyleSheet("")
+        self.detail_meta.setStyleSheet("")
+        self.pkg_update_btn.setStyleSheet("")
+        self.pkg_uninstall_btn.setStyleSheet("")
+        for btn in self._chips.values():
+            btn.setStyleSheet("")
+
+    def _apply_theme_styles(self, palette: QPalette, is_dark: bool) -> None:
+        win_bg = palette.color(QPalette.ColorRole.Window).name()
+        win_fg = palette.color(QPalette.ColorRole.WindowText).name()
+        base_bg = palette.color(QPalette.ColorRole.Base).name()
+        alt_bg = palette.color(QPalette.ColorRole.AlternateBase).name()
+        text_fg = palette.color(QPalette.ColorRole.Text).name()
+        btn_bg = palette.color(QPalette.ColorRole.Button).name()
+        btn_fg = palette.color(QPalette.ColorRole.ButtonText).name()
+        mid_hex = palette.color(QPalette.ColorRole.Mid).name()
+        hl_bg = palette.color(QPalette.ColorRole.Highlight).name()
+        hl_fg = palette.color(QPalette.ColorRole.HighlightedText).name()
+
+        self.setStyleSheet(
+            f"""
+            QMainWindow {{
+                background-color: {win_bg};
+                color: {win_fg};
+            }}
+            QLabel, QCheckBox {{
+                color: {win_fg};
+            }}
+            QLineEdit, QComboBox {{
+                background-color: {base_bg};
+                color: {text_fg};
+                border: 1px solid {mid_hex};
+                padding: 5px 10px;
+                border-radius: 6px;
+            }}
+            QPushButton {{
+                background-color: {btn_bg};
+                color: {btn_fg};
+                border: 1px solid {mid_hex};
+                padding: 5px 10px;
+                border-radius: 6px;
+            }}
+            QTableView {{
+                background-color: {base_bg};
+                alternate-background-color: {alt_bg};
+                color: {text_fg};
+                border: 1px solid {mid_hex};
+                border-radius: 8px;
+                selection-background-color: {hl_bg};
+                selection-color: {hl_fg};
+            }}
+            QHeaderView::section {{
+                background-color: {win_bg};
+                color: {win_fg};
+                padding: 6px 8px;
+                border: none;
+                border-bottom: 1px solid {mid_hex};
+                font-weight: bold;
+            }}
+            QStatusBar {{
+                background-color: {win_bg};
+                color: {win_fg};
+            }}
+            """
+        )
+
+        accent = "#1971c2" if is_dark else "#1c7ed6"
+        accent_hover = "#1c7ed6" if is_dark else "#1971c2"
+        self.update_all_btn.setStyleSheet(
+            f"QPushButton {{ background-color: {accent}; color: white; border: none; "
+            f"font-weight: bold; padding: 5px 12px; border-radius: 6px; }}"
+            f"QPushButton:hover {{ background-color: {accent_hover}; }}"
+        )
+
+        chip_qss = (
+            f"QPushButton {{ background-color: {btn_bg}; color: {btn_fg}; "
+            f"border: 1px solid {mid_hex}; padding: 3px 10px; border-radius: 10px; }}"
+            f"QPushButton:checked {{ background-color: {accent}; color: white; "
+            f"border: 1px solid {accent}; font-weight: bold; }}"
+        )
+        for btn in self._chips.values():
+            btn.setStyleSheet(chip_qss)
+
+        self.notice_banner.setStyleSheet(
+            f"QFrame {{ background-color: {alt_bg}; border: 1px solid {mid_hex}; "
+            f"border-radius: 6px; padding: 4px 8px; }}"
+        )
+        self.detail_meta.setStyleSheet(
+            f"QTextBrowser {{ background-color: {base_bg}; color: {text_fg}; "
+            f"border: 1px solid {mid_hex}; border-radius: 8px; padding: 8px; }}"
+        )
+        self.pkg_update_btn.setStyleSheet(
+            "QPushButton:enabled { background-color: #2f9e44; color: white; border: none; "
+            "font-weight: bold; padding: 6px; border-radius: 6px; }"
+        )
+        self.pkg_uninstall_btn.setStyleSheet(
+            "QPushButton:enabled { background-color: #c92a2a; color: white; border: none; "
+            "font-weight: bold; padding: 6px; border-radius: 6px; }"
+        )
 
     def _toggle_terminal(self, visible: bool) -> None:
         self.term_box.setVisible(visible)
 
     def _on_theme_changed(self, mode: str) -> None:
         save_theme(mode)
+        self._clear_custom_stylesheets()
         app = QApplication.instance()
         if isinstance(app, QApplication):
-            apply_theme(app, mode)
-        self.setPalette(QApplication.palette())
+            palette, is_dark = apply_theme(app, mode)
+        else:
+            palette = self.palette()
+            is_dark = palette.color(QPalette.ColorRole.Window).lightness() < 128
+        self._apply_theme_styles(palette, is_dark)
         self.table.viewport().update()
+        self.table.horizontalHeader().viewport().update()
         if self._selected_pkg and self.inspector.isVisible():
             self._render_inspector(
                 self._selected_pkg, self._user_data_cache.get(self._selected_pkg.name)

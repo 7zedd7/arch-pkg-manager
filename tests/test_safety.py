@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from PySide6.QtGui import QPalette
 from PySide6.QtWidgets import QApplication
 
 from arch_pkg_manager.conflicts import (
@@ -35,6 +36,8 @@ from arch_pkg_manager.ui.dialogs import (
     InstallPackageDialog,
     UpdateAllDialog,
 )
+from arch_pkg_manager.ui.main_window import MainWindow
+from arch_pkg_manager.ui.theme import snapshot_system_theme
 from arch_pkg_manager.updates import ArchNewsItem
 
 _APP = QApplication.instance() or QApplication(sys.argv)
@@ -115,6 +118,47 @@ class SafetyTests(unittest.TestCase):
 
         rep = analyze_install("--noconfirm", 0, SystemCapabilities())
         self.assertTrue(rep.errors)
+
+    def test_live_theme_switching(self) -> None:
+        snapshot_system_theme(_APP)
+        with patch("arch_pkg_manager.ui.main_window.save_theme"):
+            win = MainWindow()
+            win.show()
+            _APP.processEvents()
+
+            win._on_theme_changed("Dark")
+            _APP.processEvents()
+            self.assertLess(
+                win.table.viewport().palette().color(QPalette.ColorRole.Base).lightness(),
+                128,
+            )
+            self.assertIn("#141618", win.styleSheet())
+            self.assertIn("#2a2e32", win._chips["All"].styleSheet())
+
+            win._on_theme_changed("Light")
+            _APP.processEvents()
+            self.assertGreater(
+                win.table.viewport().palette().color(QPalette.ColorRole.Base).lightness(),
+                128,
+            )
+            self.assertGreater(
+                win.search_box.palette().color(QPalette.ColorRole.Base).lightness(),
+                128,
+            )
+            self.assertGreater(
+                win.explicit_chk.palette().color(QPalette.ColorRole.Window).lightness(),
+                128,
+            )
+            self.assertIn("#ffffff", win.styleSheet())
+            self.assertIn("#fcfcfc", win._chips["All"].styleSheet())
+
+            win._on_theme_changed("System")
+            _APP.processEvents()
+
+            win._on_theme_changed("Dark")
+            _APP.processEvents()
+            self.assertIn("#141618", win.styleSheet())
+            win.close()
 
 
 if __name__ == "__main__":
