@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Arch Package Manager
+Comment=Unified viewer, updater, and uninstaller for Official, AUR, and Flatpak packages
+Exec=arch-pkg-manager
+Icon=arch-pkg-manager
+Terminal=false
+Categories=System;PackageManager;Qt;
+StartupWMClass=arch-pkg-manager

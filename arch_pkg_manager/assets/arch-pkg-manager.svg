@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1b263b"/>
+      <stop offset="100%" stop-color="#0d1321"/>
+    </linearGradient>
+    <linearGradient id="archBlue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4dabf7"/>
+      <stop offset="100%" stop-color="#1793d1"/>
+    </linearGradient>
+    <linearGradient id="cubeTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#74c0fc"/>
+      <stop offset="100%" stop-color="#339af0"/>
+    </linearGradient>
+    <linearGradient id="cubeRight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1971c2"/>
+      <stop offset="100%" stop-color="#1864ab"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded dark app badge -->
+  <rect x="16" y="16" width="224" height="224" rx="48" fill="url(#bg)" stroke="#339af0" stroke-opacity="0.35" stroke-width="4"/>
+
+  <!-- Isometric package cube -->
+  <polygon points="128,46 196,84 128,122 60,84" fill="url(#cubeTop)"/>
+  <polygon points="60,84 128,122 128,198 60,160" fill="url(#archBlue)"/>
+  <polygon points="196,84 128,122 128,198 196,160" fill="url(#cubeRight)"/>
+
+  <!-- Package tape / seam accent -->
+  <polygon points="116,53 140,66 108,84 84,71" fill="#e7f5ff" fill-opacity="0.25"/>
+  <polyline points="60,84 128,122 196,84" fill="none" stroke="#d0ebff" stroke-width="3" stroke-opacity="0.6"/>
+  <line x1="128" y1="122" x2="128" y2="198" stroke="#d0ebff" stroke-width="3" stroke-opacity="0.5"/>
+
+  <!-- Arch-inspired chevron / A-cutout emblem -->
+  <path d="M128 134 L154 186 C146 181 138 179 128 179 C118 179 110 181 102 186 Z" fill="#0d1321" fill-opacity="0.85"/>
+  <path d="M128 144 L144 178 C139 175 134 174 128 174 C122 174 117 175 112 178 Z" fill="#51cf66"/>
+</svg>

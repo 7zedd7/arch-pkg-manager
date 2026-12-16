@@ -1,0 +1,48 @@
+# Maintainer: 7zedd7 <https://github.com/7zedd7>
+pkgname=arch-pkg-manager-git
+pkgver=0.1.0.r0.g0000000
+pkgrel=1
+pkgdesc="Lightweight native PySide6 GUI for viewing, updating, and uninstalling Arch, AUR, and Flatpak packages"
+arch=('any')
+url="https://github.com/7zedd7/arch-pkg-manager"
+license=('GPL-3.0-or-later')
+depends=('python' 'pyside6' 'polkit')
+makedepends=('git' 'python-build' 'python-installer' 'python-wheel' 'python-setuptools')
+optdepends=(
+    'pacman-contrib: safe official update checks via checkupdates and cache cleanup via paccache'
+    'paru: AUR helper support'
+    'yay: AUR helper support'
+    'flatpak: Flatpak application management'
+)
+provides=('arch-pkg-manager')
+conflicts=('arch-pkg-manager')
+source=("git+https://github.com/7zedd7/arch-pkg-manager.git")
+sha256sums=('SKIP')
+
+pkgver() {
+    cd "$srcdir/arch-pkg-manager"
+    if git describe --long --tags --abbrev=7 >/dev/null 2>&1; then
+        git describe --long --tags --abbrev=7 | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
+    else
+        printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+    fi
+}
+
+build() {
+    cd "$srcdir/arch-pkg-manager"
+    python -m build --wheel --no-isolation
+}
+
+package() {
+    cd "$srcdir/arch-pkg-manager"
+    python -m installer --destdir="$pkgdir" dist/*.whl
+
+    install -Dm644 arch-pkg-manager.desktop \
+        "$pkgdir/usr/share/applications/arch-pkg-manager.desktop"
+    install -Dm644 assets/arch-pkg-manager.svg \
+        "$pkgdir/usr/share/icons/hicolor/scalable/apps/arch-pkg-manager.svg"
+    install -Dm644 assets/arch-pkg-manager.png \
+        "$pkgdir/usr/share/icons/hicolor/256x256/apps/arch-pkg-manager.png"
+    install -Dm644 LICENSE \
+        "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

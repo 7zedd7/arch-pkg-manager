@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arch-pkg-manager"
+version = "0.1.0"
+description = "Lightweight Arch Linux unified package viewer, updater, and uninstaller"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+requires-python = ">=3.11"
+dependencies = ["PySide6"]
+
+[project.urls]
+Homepage = "https://github.com/7zedd7/arch-pkg-manager"
+Repository = "https://github.com/7zedd7/arch-pkg-manager"
+Issues = "https://github.com/7zedd7/arch-pkg-manager/issues"
+
+[project.scripts]
+arch-pkg-manager = "arch_pkg_manager.main:main"
+
+[tool.setuptools.packages.find]
+include = ["arch_pkg_manager*"]
+
+[tool.setuptools.package-data]
+arch_pkg_manager = ["assets/*.svg", "assets/*.png"]
